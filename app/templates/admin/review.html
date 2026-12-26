@@ -1,0 +1,34 @@
+{% extends "dashboard.html" %}
+{% from "components/trust_forms.html" import csrf, feedback, status, confirm %}
+{% block title %}Review application | CYVORA{% endblock %}
+{% block dashboard_heading %}Review {{ application.business_name }}{% endblock %}
+{% block dashboard_subtitle %}Keep verification independent of payment and sponsorship.{% endblock %}
+{% block dashboard_content %}
+<a class="text-link" href="{{ url_for('admin_reviews') }}">← Back to review queue</a>
+<section class="panel trust-section">
+  <div class="trust-head"><h2>Submitted business identity</h2>{{ status(trust_status,status_labels) }}</div>
+  <dl class="trust-details"><dt>Business</dt><dd>{{ application.business_name }}</dd><dt>Category</dt><dd>{{ application.category }}</dd><dt>Location</dt><dd>{{ application.district }}, {{ application.province }}</dd><dt>Submitted</dt><dd>{{ date_label(application.submitted_at) }}</dd></dl>
+  <h3>Private documents</h3><p>Use fictional evidence in this demonstration. PDFs are not malware-scanned; do not open untrusted documents outside an isolated environment.</p>
+  {% for doc in documents %}<div class="review-row"><div><strong>{{ document_labels[doc.kind] }}</strong><p>{{ (doc.size_bytes/1024)|round|int }} KB · {{ date_label(doc.uploaded_at) }}</p><small class="code-wrap">SHA-256: {{ doc.sha256 }}</small></div><a class="button button-outline" href="/api/trust/documents/{{ doc.id }}">Download</a></div>{% endfor %}
+  <div class="trust-notice"><strong>Consistent review standard</strong><ol class="requirements-list"><li>Confirm representative identity and authorization from evidence.</li><li>Confirm registration proof matches the submitted business and location.</li><li>Reject inconsistent or insufficient evidence. Do not consider promotion spending.</li></ol><p>Demo reviews cannot certify real identity or registration.</p></div>
+</section>
+{% set actions={'submitted':('start','Start review'),'under_review':('identity','Confirm identity reviewed'),'identity_verified':('documents','Confirm documents reviewed'),'documents_verified':('approve','Approve demo passport')} %}
+{% if trust_status in actions %}
+<section class="panel trust-section">
+ <h2>Next review decision</h2>
+ <form class="trust-form" method="post" action="/api/admin/reviews/{{ application.user_id }}" data-trust-form>{{ csrf(auth) }}<input name="revision" type="hidden" data-number value="{{ application.revision }}"><input name="action" type="hidden" value="{{ actions[trust_status][0] }}">
+ {% if trust_status != 'submitted' %}{{ confirm("I independently reviewed the required evidence for this step and did not rely on payment or advertising.") }}{% endif %}
+ <label>Review note (optional)<textarea name="note" maxlength="500" rows="3"></textarea></label>
+ <button class="button" type="submit">{{ actions[trust_status][1] }} →</button>{{ feedback() }}</form>
+ {% if trust_status=='documents_verified' %}<p class="field-help">Approval creates the QR record only if the business also has an active demo subscription.</p>{% endif %}
+</section>
+{% endif %}
+{% if trust_status in actions or trust_status=='active' %}
+<section class="panel trust-section">
+ <h2>{{ 'Suspend active passport' if trust_status=='active' else 'Reject this application' }}</h2>
+ <form class="trust-form" method="post" action="/api/admin/reviews/{{ application.user_id }}" data-trust-form>{{ csrf(auth) }}<input name="revision" type="hidden" data-number value="{{ application.revision }}"><input name="action" type="hidden" value="{{ 'suspend' if trust_status=='active' else 'reject' }}"><label>Reason (visible to the business, not public)<textarea name="note" minlength="5" maxlength="500" rows="3" required></textarea></label><button class="button danger-button" type="submit">{{ 'Suspend passport' if trust_status=='active' else 'Reject application' }}</button>{{ feedback() }}</form>
+</section>
+{% endif %}
+{% if application.passport_code %}<section class="panel trust-section"><h2>Public verification</h2><a href="{{ url_for('verify_passport',code=application.passport_code) }}" class="button button-outline">Open passport →</a></section>{% endif %}
+{% if history %}<section class="panel trust-section"><h2>Review history</h2><ol class="review-history">{% for item in history %}<li><strong>{{ item.action|replace('_',' ')|capitalize }}</strong><span>{{ date_label(item.created_at) }} · Actor #{{ item.actor_id or 'removed' }}</span>{% if item.note %}<p>{{ item.note }}</p>{% endif %}</li>{% endfor %}</ol></section>{% endif %}
+{% endblock %}

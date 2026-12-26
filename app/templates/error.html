@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ error_title }} | CYVORA{% endblock %}
+{% block content %}
+<section class="container interior-hero error-page">
+    <p class="eyebrow">CYVORA · {{ error_code }}</p>
+    <h1>{{ error_title }}</h1>
+    <p class="hero-description">{{ error_message }}</p>
+    <div class="hero-actions">
+        {% if auth %}<a class="button" href="/{{ auth.role }}/dashboard">Return to your dashboard →</a>{% else %}<a class="button" href="{{ url_for('home') }}">Return home →</a>{% endif %}
+        {% if error_code in [401,403] and not auth %}<a class="button button-outline" href="{{ url_for('consumer_login') }}">Sign in</a>{% endif %}
+        <a class="button button-outline" href="{{ url_for('system_status') }}">System status</a>
+    </div>
+</section>
+{% endblock %}

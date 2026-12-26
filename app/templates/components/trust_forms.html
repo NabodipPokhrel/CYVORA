@@ -1,0 +1,4 @@
+{% macro csrf(auth) %}<input type="hidden" name="csrf_token" value="{{ auth.csrf_token }}">{% endmacro %}
+{% macro feedback() %}<p class="trust-feedback" role="status" aria-live="polite" hidden></p>{% endmacro %}
+{% macro status(value, labels) %}<span class="trust-badge state-{{ value }}">{{ labels[value] }}</span>{% endmacro %}
+{% macro confirm(text) %}<label class="trust-consent"><input type="checkbox" name="confirmed" required><span>{{ text }}</span></label>{% endmacro %}

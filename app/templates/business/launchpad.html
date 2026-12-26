@@ -1,0 +1,35 @@
+{% extends "dashboard.html" %}
+{% from "components/trust_forms.html" import csrf, feedback, confirm %}
+{% block title %}Business Launchpad | CYVORA{% endblock %}
+{% block dashboard_heading %}Business Launchpad{% endblock %}
+{% block dashboard_subtitle %}Make your business discoverable and manage clearly labeled promotions.{% endblock %}
+{% block dashboard_content %}
+<section class="panel trust-section">
+  <h2>Business profile</h2><p>Fields below are public when you publish. Only share business details intended for the public. Profile content is self-declared and not independently verified.</p>
+  <form class="trust-form" method="post" action="/api/business/listing" data-trust-form>{{ csrf(auth) }}
+    <label>Business name<input name="name" maxlength="160" required value="{{ profile.business_name }}" {% if not can_edit %}readonly{% endif %}></label>
+    <label>Category<select name="category" required>{% for category in categories %}<option value="{{ category }}" {% if listing and listing.category==category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></label>
+    <div class="trust-two"><label>Province<select name="province" data-province required><option value="">Select province</option>{% for province in provinces %}<option {% if listing and listing.province==province %}selected{% endif %}>{{ province }}</option>{% endfor %}</select></label>
+    <label>District<select name="district" data-district required><option value="">Select district</option>{% for province, districts in provinces.items() %}{% for district in districts %}<option data-province-option="{{ province }}" {% if listing and listing.district==district %}selected{% endif %}>{{ district }}</option>{% endfor %}{% endfor %}</select></label></div>
+    {% if not can_edit %}<p class="field-help">Name, category, province and district are locked after submission. You can edit descriptions and visibility.</p>{% endif %}
+    <label>About the business<textarea name="description" rows="4" minlength="10" maxlength="600" required>{{ listing.description if listing else '' }}</textarea></label>
+    <label>Products and services<textarea name="offerings" rows="3" minlength="2" maxlength="400" required>{{ listing.offerings if listing else '' }}</textarea></label>
+    <label class="trust-consent"><input name="published" type="checkbox" {% if listing and listing.published %}checked{% endif %}><span>Publish this profile in the free public business directory.</span></label>
+    <div class="trust-actions"><button type="submit" class="button">Save business profile →</button><a href="{{ url_for('directory') }}" class="text-link">View directory →</a></div>{{ feedback() }}
+  </form>
+</section>
+<section class="panel trust-section">
+  <div class="trust-head"><div><h2>Sponsored promotion</h2><p>Simulated campaign · {% if subscribed and subscription.plan=="growth" %}included in your Growth Pro plan{% else %}Rs. {{ "{:,}".format(promotion_price) }}{% endif %} for up to {{ promotion_days }} days. Advertising never affects Trust Passport review.</p></div>{% if promotion and promotion.expires_at>current_time %}<span class="trust-badge {% if promotion.enabled and listing and listing.published %}state-active{% else %}state-suspended{% endif %}">{% if not listing or not listing.published %}Profile hidden{% elif promotion.enabled %}Running{% else %}Paused{% endif %}</span>{% endif %}</div>
+  {% if promotion and promotion.expires_at>current_time %}
+    <div class="trust-notice"><span class="sponsored-label">SPONSORED</span><h3>{{ promotion.headline }}</h3><p>{{ promotion.message }}</p><small>Expires {{ date_label(promotion.expires_at) }}</small></div>
+    <form method="post" action="/api/business/promotion" data-trust-form>{{ csrf(auth) }}<input type="hidden" name="action" value="{{ 'pause' if promotion.enabled else 'resume' }}"><button type="submit" class="button button-outline">{{ 'Pause campaign' if promotion.enabled else 'Resume campaign' }}</button>{{ feedback() }}</form>
+  {% endif %}
+  <form class="trust-form" method="post" action="/api/business/promotion" data-trust-form>{{ csrf(auth) }}<input name="action" type="hidden" value="purchase">
+    <label>Promotion headline<input name="headline" maxlength="100" minlength="2" required value="{{ promotion.headline if promotion else '' }}"></label>
+    <label>Promotion message<textarea name="message" rows="3" minlength="5" maxlength="240" required>{{ promotion.message if promotion else '' }}</textarea></label>
+    {{ confirm("Confirm this simulated Sponsored campaign. No real charge.") }}
+    <button class="button" type="submit" {% if not listing or not listing.published %}disabled{% endif %}>{{ 'Replace / renew campaign' if promotion else 'Start demo campaign' }} →</button>{{ feedback() }}
+  </form>
+  {% if not listing or not listing.published %}<p class="field-help">Publish your business profile first.</p>{% endif %}
+</section>
+{% endblock %}

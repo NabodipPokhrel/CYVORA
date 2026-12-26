@@ -1,0 +1,37 @@
+.venv/
+venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.vscode/
+.DS_Store
+storage/database/*
+!storage/database/.gitkeep
+storage/private_documents/*
+!storage/private_documents/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Bundled installation wheels (large third-party files)
+wheelhouse/
+
+# Part 6 local runtime, editor, credentials and generated files
+.cyvora/
+.env.*
+!.env.example
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.pem
+*.key
+*.log
+*.zip

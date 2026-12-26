@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ auth.role | capitalize }} dashboard | CYVORA{% endblock %}
+{% block content %}
+<section class="container dashboard">
+    <div class="dash-heading">
+        <div>
+            <p class="eyebrow"><span class="signal-dot"></span> {{ auth.role | upper }} WORKSPACE</p>
+            <h1>{% block dashboard_heading %}Welcome, {{ auth.display_name }}.{% endblock %}</h1>
+            <p>{% block dashboard_subtitle %}Manage your CYVORA account and explore your available tools.{% endblock %}</p>
+        </div>
+        <span class="phase">Signed in · {{ auth.role | capitalize }}</span>
+    </div>
+    <div class="dash-grid">
+        <aside class="panel account-panel">
+            <div class="account-avatar" aria-hidden="true">{{ auth.display_name[:1] | upper }}</div>
+            <h2>{{ auth.display_name }}</h2>
+            <p class="account-email">{{ auth.email }}</p>
+            <dl class="account-details">
+                <dt>Account type</dt><dd>{{ auth.role | capitalize }}</dd>
+                {% if auth.business_name %}<dt>Business</dt><dd>{{ auth.business_name }}</dd>{% endif %}
+                <dt>Email ownership</dt><dd>Not verified</dd>
+            </dl>
+            <nav class="workspace-nav" aria-label="Workspace">
+                <a href="/{{ auth.role }}/dashboard">Dashboard</a>
+                {% if auth.role == 'business' %}<a href="{{ url_for('business_launchpad') }}">Business Launchpad</a><a href="{{ url_for('business_trust') }}">Trust Passport</a><a href="{{ url_for('business_feedback') }}">Feedback &amp; analytics</a>{% elif auth.role=='admin' %}<a href="{{ url_for('admin_reviews') }}">Verification reviews</a><a href="{{ url_for('admin_community') }}">Community moderation</a>{% else %}<a href="{{ url_for('directory') }}">Business directory</a><a href="{{ url_for('verify_entry') }}">Verify passport</a><a href="{{ url_for('consumer_reports') }}">My scam reports</a><a href="{{ url_for('consumer_feedback') }}">My business feedback</a><a href="{{ url_for('consumer_safety') }}">Trusted contacts & family</a><a href="{{ url_for('awareness_simulator') }}">Awareness simulator</a>{% endif %}
+            </nav>
+            <form method="post" action="{{ url_for('logout') }}">
+                <input name="csrf_token" type="hidden" value="{{ auth.csrf_token }}">
+                <button class="button button-outline auth-submit" type="submit">Sign out</button>
+            </form>
+        </aside>
+        <div class="dash-content">
+        {% block dashboard_content %}{% endblock %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}AI Scam Detector | CYVORA{% endblock %}
+{% block content %}
+<section class="container tool-layout">
+    <div class="tool-intro">
+        <a class="text-link back-link" href="{{ url_for('home') }}">← Home</a>
+        <p class="eyebrow"><span class="signal-dot"></span> DIGITAL SAFETY</p>
+        <h1>Pause. Check.<br><span class="accent">Stay protected.</span></h1>
+        <p class="hero-description">Analyze suspicious messages, phone numbers, email addresses, links and screenshots for common warning signals.</p>
+        <div class="tool-tip panel"><h2>What we check</h2><p>Local English and Nepali message rules, number and email formats, URL patterns, and screenshot text extraction.</p><p>Never use a score alone to trust a sender or approve a payment.</p><a class="text-link" href="{{ url_for('website_checker') }}">Check a website's DNS and TLS →</a></div>
+    </div>
+    {% include "components/scanner_form.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Cyber Awareness Simulator | CYVORA{% endblock %}
+{% block content %}
+<section class="container safety-page quiz-page">
+  <div class="safety-heading"><p class="eyebrow"><span class="signal-dot"></span> CYBER AWARENESS SIMULATOR</p><h1>Would you spot the scam?</h1><p>Practice six fictional scenarios. Choose the safest next action and get feedback. No account is required, and your answers are not stored.</p></div>
+  <section class="panel trust-section quiz-intro"><div><strong>6 scenarios</strong><span>Realistic fictional situations</span></div><div><strong>Free practice</strong><span>Instant explanations</span></div><div><strong>Private</strong><span>No score history saved</span></div></section>
+  <form data-awareness-form class="quiz-form" action="/api/awareness/grade" method="post">
+    {% for question in questions %}<fieldset class="panel quiz-card" data-scenario="{{ question.id }}"><legend>Scenario {{ loop.index }} · {{ question.title }}</legend><div class="scenario-message"><p>{{ question.message }}</p></div><p class="quiz-question">What is the safest next action?</p><div class="quiz-options">{% for choice in question.choices %}<label><input type="radio" name="{{ question.id }}" value="{{ loop.index0 }}" required><span>{{ choice }}</span></label>{% endfor %}</div><div data-feedback class="quiz-feedback" role="status" hidden></div></fieldset>{% endfor %}
+    <div class="panel trust-section quiz-summary" data-quiz-summary hidden role="status"><p class="eyebrow">YOUR RESULT</p><h2 data-quiz-score></h2><p data-quiz-message></p></div>
+    <p class="trust-feedback" data-quiz-error hidden role="alert"></p>
+    <div class="trust-actions"><button class="button" type="submit">Check my answers →</button><button class="button button-outline" type="reset">Try again</button><span class="muted small" data-quiz-progress>0 of 6 answered</span></div>
+  </form>
+  <a class="text-link" href="{{ url_for('emergency_center') }}">Explore response guides →</a>
+</section>
+{% endblock %}

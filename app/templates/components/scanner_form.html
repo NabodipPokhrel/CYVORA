@@ -1,0 +1,40 @@
+<section class="scanner panel" id="scanner" aria-labelledby="scanner-title">
+    <div class="scanner-head">
+        <div class="icon-tile scanner-icon" aria-hidden="true">⌕</div>
+        <div><h2 id="scanner-title">AI Scam Detector</h2><p>Check suspicious digital content.</p></div>
+        <span class="status live-status">Local rules</span>
+    </div>
+    <div class="tabs" role="group" aria-label="Content type">
+        <button type="button" class="tab active" data-mode="message" aria-pressed="true"><span aria-hidden="true">▤</span>Message</button>
+        <button type="button" class="tab" data-mode="phone" aria-pressed="false"><span aria-hidden="true">☎︎</span>Phone</button>
+        <button type="button" class="tab" data-mode="email" aria-pressed="false"><span aria-hidden="true">✉︎</span>Email</button>
+        <button type="button" class="tab" data-mode="url" aria-pressed="false"><span aria-hidden="true">↗</span>URL</button>
+        <button type="button" class="tab" data-mode="image" aria-pressed="false"><span aria-hidden="true">▧</span>Image</button>
+    </div>
+    <form id="scanner-form" class="scan-form" autocomplete="off" novalidate>
+        <div class="scanner-field">
+            <label for="scanner-input" id="scanner-label">Message text</label>
+            <textarea id="scanner-input" rows="4" maxlength="4000" aria-describedby="scanner-help" placeholder="Paste a suspicious SMS, chat or email here…" spellcheck="false"></textarea>
+            <div id="scanner-image" class="upload-field" hidden>
+                <label for="screenshot-file">Screenshot (PNG or JPEG, up to 5 MB)</label>
+                <input id="screenshot-file" type="file" accept="image/png,image/jpeg">
+                <label for="ocr-language">Text language</label>
+                <select id="ocr-language"><option value="eng+nep">English + नेपाली</option><option value="eng">English</option><option value="nep">नेपाली</option></select>
+            </div>
+            <p class="field-help" id="scanner-help" aria-live="polite">Checks for urgency, credential requests, suspicious offers and other warning patterns.</p>
+        </div>
+        <div class="scanner-field" id="context-field" hidden>
+            <label for="scan-context">Message or extra context <span class="optional">(optional)</span></label>
+            <textarea id="scan-context" rows="2" maxlength="4000" placeholder="What did this contact ask you to do?" spellcheck="false"></textarea>
+        </div>
+        {% if ai_configured %}
+        <label class="scan-consent"><input type="checkbox" id="use-ai"> <span>Also request an optional AI explanation. Redacted text may be sent to the configured OpenAI API; remove all private information first.</span></label>
+        {% else %}
+        <p class="preview-note ai-status">AI API not configured. Local rule-based detection works without an API key.</p>
+        {% endif %}
+        <button class="button scanner-submit" id="scanner-submit" type="submit">Analyze for threats <span aria-hidden="true">→</span></button>
+        <p class="scan-progress" id="scanner-progress" role="status" aria-live="polite" hidden></p>
+        <p class="preview-note"><span aria-hidden="true">ⓘ</span> Inputs are processed temporarily, not saved to the database. Email checks query the domain's DNS. Results are not guarantees.</p>
+    </form>
+    <div id="scanner-result" class="scan-result" tabindex="-1" hidden></div>
+</section>

@@ -1,0 +1,15 @@
+{% extends "dashboard.html" %}
+{% from "components/trust_forms.html" import csrf, feedback %}
+{% block title %}Community report review | CYVORA{% endblock %}
+{% block dashboard_heading %}Community report moderation{% endblock %}
+{% block dashboard_subtitle %}Review coarse categories for aggregate inclusion; do not imply proof of a crime.{% endblock %}
+{% block dashboard_content %}
+<section class="panel trust-section">
+  <h2>Local submissions</h2><p>Approve a plausible structured report for aggregate counting, or reject invalid or repetitive submissions. Reporter identities and private evidence are intentionally not displayed. Approval is not official verification.</p>
+  {% for report in reports %}<article class="review-row"><div><strong>{{ categories[report.category] }}</strong><p>{{ report.district }}, {{ report.province }}</p></div><span class="trust-badge state-{{ 'active' if report.status=='approved' else ('rejected' if report.status=='rejected' else 'under_review') }}">{{ report.status|capitalize }}</span>
+  {% if report.status=="pending" %}<form method="post" action="/api/admin/community/moderate" data-trust-form>{{ csrf(auth) }}<input type="hidden" name="report_id" data-number value="{{ report.id }}"><input type="hidden" name="action" value="approve"><button type="submit" class="button button-small">Approve</button>{{ feedback() }}</form>{% endif %}
+  {% if report.status!="rejected" %}<form method="post" action="/api/admin/community/moderate" data-trust-form>{{ csrf(auth) }}<input type="hidden" name="report_id" data-number value="{{ report.id }}"><input type="hidden" name="action" value="reject"><button type="submit" class="button button-outline button-small">{{ 'Reject' if report.status=='pending' else 'Remove from totals' }}</button>{{ feedback() }}</form>{% endif %}
+  </article>{% else %}<p class="trust-notice">No community reports yet.</p>{% endfor %}
+  <a class="text-link" href="{{ url_for('community_center') }}">Public dashboard →</a>
+</section>
+{% endblock %}

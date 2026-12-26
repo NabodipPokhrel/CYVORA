@@ -1,0 +1,58 @@
+CYVORA PART 6 — FINAL INTEGRATED RELEASE (v0.6.0)
+================================================
+This ZIP contains all six parts and is ready for GitHub Codespaces.
+Do not merge it into an old project or upload the ZIP as one repository file.
+
+GITHUB (RECOMMENDED)
+1. Extract ZIP to a new folder and open that folder in VS Code.
+2. Create a new EMPTY GitHub repository named CYVORA (private recommended).
+3. In PowerShell from the folder containing requirements.txt:
+   git init
+   git add .
+   git commit -m "Part 6 completed - CYVORA final integration"
+   git branch -M main
+   git remote add origin https://github.com/YOUR-USERNAME/CYVORA.git
+   git push -u origin main
+   Replace YOUR-USERNAME with your actual GitHub username. Both .github
+   and .devcontainer directories must be pushed.
+4. In GitHub click Code > Codespaces > Create codespace on main.
+5. Wait for automatic installation. Ports > 8000 > Open in Browser.
+6. Open /demo and follow the full hackathon demonstration.
+7. To create your demo admin in the Codespaces terminal:
+   .venv/bin/python -m scripts.create_admin --email admin@example.com --name "Demo Admin"
+   Set your own password. Sign in at /admin/login.
+8. If startup did not happen, run:
+   bash scripts/setup.sh
+   bash scripts/codespaces-start.sh
+   Check .cyvora/server.log if startup fails.
+
+GitHub Pages is static and will not run the Python app. Codespaces is a
+temporary running preview with GitHub account usage limits, not permanent
+public hosting. Keep the port private and stop the Codespace after the demo.
+
+LOCAL WINDOWS (OPTIONAL)
+Install 64-bit Python 3.12. Internet is needed for initial requirements.
+Open extracted folder in VS Code, then PowerShell:
+   .\START-CYVORA.cmd
+Open http://127.0.0.1:8000/
+If manual install is needed:
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+
+TESTS
+Codespaces:
+   .venv/bin/python -m pytest -q
+   .venv/bin/python -m scripts.smoke --launch
+Windows:
+   .\.venv\Scripts\python.exe -m pytest -q
+   .\.venv\Scripts\python.exe -m scripts.smoke --launch
+Expect 83 tests pass (one non-blocking deprecation warning) and /health reports version 0.6.0.
+GitHub Actions also tests every push and pull request.
+
+DEMO / SAFETY
+Use only fictional accounts, documents, feedback, and screenshots.
+No real payments, external notifications, government verification, police
+report filing or external account freezing. No production deployment is claimed.
+Read README.md and docs/HACKATHON.md for full setup and workflows.

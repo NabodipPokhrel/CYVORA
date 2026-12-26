@@ -1,0 +1,40 @@
+{% extends "dashboard.html" %}
+{% from "components/trust_forms.html" import csrf, feedback, confirm %}
+{% block title %}Trusted contacts and family safety | CYVORA{% endblock %}
+{% block dashboard_heading %}Trusted contacts & family safety{% endblock %}
+{% block dashboard_subtitle %}A private, optional, in-app connection between two consenting consumer accounts.{% endblock %}
+{% block dashboard_content %}
+<section class="panel trust-section">
+  <div class="trust-head"><h2>Safety inbox</h2><span class="trust-badge {% if unread %}state-under_review{% endif %}">{{ unread }} unread</span></div><p>Notifications appear when the recipient signs in and opens or refreshes this page. <strong>No SMS, email, push delivery, location tracking or emergency dispatch.</strong> If urgent, contact the person or emergency services directly.</p>
+  <a class="text-link" href="#history">View alert history →</a>
+</section>
+<div class="safety-two">
+  <section class="panel trust-section" id="invite"><h2>Invite a person</h2><p>Create a single-use code and share it privately with a person you already know. They must have a separate consumer account and accept by choice. Code expires after 48 hours.</p>
+    <form class="trust-form" method="post" action="/api/safety/invite" data-safety-special="invite">{{ csrf(auth) }}
+      <label>Connection type<select name="kind"><option value="trusted">Trusted contact</option><option value="family">Family safety contact</option></select></label>
+      {{ confirm("I will share this code privately with the intended person only.") }}
+      <button class="button" type="submit">Create invitation →</button>{{ feedback() }}
+    </form>
+    <div class="trust-notice invite-result" data-invite-result hidden><strong>Share this one-time invitation code</strong><p>Copy before leaving this page. The plain code is not retained.</p><input type="text" data-invite-code readonly aria-label="Invitation code"><div class="trust-actions"><button type="button" class="button button-small button-outline" data-copy-code>Copy code</button><a class="text-link" href="{{ url_for('consumer_safety') }}">Refresh connections →</a></div><p data-copy-feedback class="small" role="status"></p></div>
+  </section>
+  <section class="panel trust-section"><h2>Accept an invitation</h2><p>Paste the code privately received from your known contact. Check the displayed account name and connection type before accepting.</p>
+    <form class="trust-form" method="post" action="/api/safety/invite/preview" data-safety-special="preview">{{ csrf(auth) }}<label>Invitation code<input name="code" minlength="43" maxlength="43" required autocomplete="off" spellcheck="false" placeholder="Paste the 43-character code"></label><button type="submit" class="button button-outline">Check invitation</button>{{ feedback() }}</form>
+    <form class="trust-form invite-result" action="/api/safety/invite/accept" method="post" data-safety-special="accept" hidden>{{ csrf(auth) }}<input name="code" type="hidden"><div class="trust-notice"><strong data-inviter></strong><p data-invite-kind></p></div>{{ confirm("I know this person and freely agree to this two-way in-app safety connection. I can disconnect it at any time.") }}<button class="button" type="submit">Accept connection →</button>{{ feedback() }}</form>
+  </section>
+</div>
+<section class="panel trust-section" id="family">
+  <h2>My connections</h2><p>Family members can request a check-in or say they are okay. It is voluntary; there is no automatic tracking, monitoring, location sharing or guarantee of safety. Disconnect either type at any time to revoke consent and delete shared alert history.</p>
+  {% for connection in connections %}
+  <article class="safety-connection"><div class="trust-head"><div><span class="muted small">{{ 'Family safety' if connection.kind=='family' else 'Trusted contact' }}</span><h3>{{ connection.name }}</h3></div><span class="trust-badge state-{{ 'active' if connection.active else ('under_review' if connection.pending else 'suspended') }}">{{ 'Connected' if connection.active else ('Pending consent' if connection.pending else ('Expired' if connection.expired else 'Unavailable')) }}</span></div>
+    {% if connection.pending %}<p class="small">Awaiting acceptance · expires {{ connection.expires }}. If the code was lost, cancel this invitation and generate a new one.</p>{% endif %}
+    {% if connection.active %}<form class="trust-form" method="post" action="/api/safety/alert" data-trust-form>{{ csrf(auth) }}<input type="hidden" name="connection_id" data-number value="{{ connection.id }}"><label>Send an in-app alert<select name="kind" required>{% for key,label in notice_labels.items() %}{% if connection.kind=='family' or not key.startswith('family_') %}<option value="{{ key }}">{{ label }}</option>{% endif %}{% endfor %}</select></label><button class="button button-small" type="submit">Send to {{ connection.name }} →</button>{{ feedback() }}</form>{% endif %}
+    <form method="post" action="/api/safety/disconnect" data-trust-form data-safety-disconnect>{{ csrf(auth) }}<input type="hidden" name="connection_id" data-number value="{{ connection.id }}"><button type="submit" class="button button-small button-outline">{{ 'Cancel invitation' if connection.pending or connection.expired else 'Disconnect & clear shared history' }}</button>{{ feedback() }}</form>
+  </article>
+  {% else %}<p class="trust-notice">No connections yet. Create or accept an invitation above.</p>{% endfor %}
+</section>
+<section class="panel trust-section" id="history"><div class="trust-head"><h2>Alert history</h2><a class="text-link" href="{{ url_for('consumer_safety') }}#history">Refresh inbox ↻</a></div>
+  {% for item in history %}<article class="notice-row {% if item.incoming and not item.acknowledged %}notice-unread{% endif %}"><div><div class="notice-head"><strong>{{ 'From' if item.incoming else 'To' }} {{ item.peer }}</strong><span class="muted small">{{ item.created }}</span></div><p>{{ item.message }}</p><small class="muted">{{ 'Acknowledged' if item.acknowledged else ('New in-app notice' if item.incoming else 'In-app · not yet acknowledged') }}</small></div>
+  {% if item.incoming and not item.acknowledged %}<form method="post" action="/api/safety/acknowledge" data-trust-form>{{ csrf(auth) }}<input type="hidden" name="notice_id" data-number value="{{ item.id }}"><button class="button button-small button-outline" type="submit">Acknowledge</button>{{ feedback() }}</form>{% endif %}</article>{% else %}<p class="trust-notice">No notifications yet.</p>{% endfor %}
+  <p class="field-help">Showing up to 80 recent notices. Acknowledgment only means the recipient used the acknowledgment button, not that an incident has been resolved. A disconnect deletes that connection's shared history.</p>
+</section>
+{% endblock %}

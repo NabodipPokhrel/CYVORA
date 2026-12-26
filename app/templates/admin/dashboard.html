@@ -1,0 +1,16 @@
+{% extends "dashboard.html" %}
+{% block dashboard_heading %}Administration{% endblock %}
+{% block dashboard_subtitle %}Restricted overview of active CYVORA accounts.{% endblock %}
+{% block dashboard_content %}
+<section class="panel dash-welcome">
+    <h2>Active accounts</h2>
+    <div class="account-counts">
+        <div><span>Consumers</span><strong>{{ counts.consumer }}</strong></div>
+        <div><span>Businesses</span><strong>{{ counts.business }}</strong></div>
+        <div><span>Administrators</span><strong>{{ counts.admin }}</strong></div>
+    </div>
+    <p>Counts reflect active database accounts, not verified businesses.</p>
+</section>
+<section class="panel detail-card"><span class="icon-tile mint-icon" aria-hidden="true">✓</span><h2>Verification review</h2><p>Review private demo documents, record independent decisions and issue or suspend public QR passports.</p><a class="button" href="{{ url_for('admin_reviews') }}">Open review queue →</a></section>
+<section class="panel detail-card"><span class="icon-tile" aria-hidden="true">▥</span><h2>Community moderation</h2><p>Review privacy-minimized community submissions for aggregate inclusion.</p><a class="button" href="{{ url_for('admin_community') }}">Open moderation queue →</a></section>
+{% endblock %}

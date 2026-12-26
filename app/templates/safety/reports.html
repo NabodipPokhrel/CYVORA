@@ -1,0 +1,23 @@
+{% extends "dashboard.html" %}
+{% from "components/trust_forms.html" import csrf, feedback, confirm %}
+{% block title %}My community reports | CYVORA{% endblock %}
+{% block dashboard_heading %}My community reports{% endblock %}
+{% block dashboard_subtitle %}Share a coarse scam pattern, not another person's identity or evidence.{% endblock %}
+{% block dashboard_content %}
+<section class="panel trust-section">
+  <h2>Submit a suspected incident</h2><p>Only category, province and district are collected. Select the broad incident location, not your exact address. The report is linked privately to your account for limits and withdrawal. No files or contact details are accepted. This does not report the incident to Nepal Police.</p>
+  <form class="trust-form" method="post" action="/api/community/report" data-trust-form>{{ csrf(auth) }}
+    <label>Scam category<select name="category" required><option value="">Choose category</option>{% for code,label in categories.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
+    <div class="trust-two"><label>Province<select name="province" data-province required><option value="">Choose province</option>{% for province in provinces %}<option>{{ province }}</option>{% endfor %}</select></label><label>District<select name="district" data-district required><option value="">Choose district</option>{% for province,districts in provinces.items() %}{% for district in districts %}<option data-province-option="{{ province }}">{{ district }}</option>{% endfor %}{% endfor %}</select></label></div>
+    {{ confirm("I am reporting my own suspected incident, not accusing a person or submitting private evidence.") }}
+    <button class="button" type="submit">Submit for moderation →</button>{{ feedback() }}
+    <p class="field-help">Maximum 3 submissions per Nepal calendar day. To report a real crime or seek recovery, use the <a class="text-link" href="{{ url_for('emergency_center') }}#reporting">official reporting guidance</a>.</p>
+  </form>
+</section>
+<section class="panel trust-section"><h2>My reports</h2><p>You can withdraw a report at any stage; approved totals update accordingly.</p>
+  {% for report in reports %}<article class="review-row"><div><strong>{{ categories[report.category] }}</strong><p>{{ report.district }}, {{ report.province }} · {{ local_date(report.created_at) }}</p></div><span class="trust-badge state-{{ 'active' if report.status=='approved' else ('rejected' if report.status=='rejected' else 'under_review') }}">{{ report.status|capitalize }}</span>
+    <form method="post" action="/api/community/report/withdraw" data-trust-form>{{ csrf(auth) }}<input type="hidden" name="report_id" data-number value="{{ report.id }}"><button class="button button-outline" type="submit">Withdraw</button>{{ feedback() }}</form>
+  </article>{% else %}<p class="trust-notice">No reports submitted yet.</p>{% endfor %}
+  <a class="text-link" href="{{ url_for('community_center') }}">View public statistics →</a>
+</section>
+{% endblock %}

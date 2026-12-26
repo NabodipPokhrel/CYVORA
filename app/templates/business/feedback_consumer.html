@@ -1,0 +1,15 @@
+{% extends "dashboard.html" %}
+{% from "components/trust_forms.html" import csrf,feedback %}
+{% block title %}My feedback | CYVORA{% endblock %}
+{% block dashboard_heading %}My business feedback{% endblock %}
+{% block dashboard_subtitle %}Review business responses and withdraw your own feedback at any time.{% endblock %}
+{% block dashboard_content %}
+<section class="panel trust-section">
+<h2>Private records</h2>
+{% for entry,name in entries %}
+<div class="review-row"><div><strong>{{ name }}</strong><p>{{ entry.rating }}/5 · {{ categories[entry.category] }}</p><p>{{ responses[entry.response] }}</p></div><form method="post" action="/api/consumer/feedback/withdraw" data-trust-form>{{ csrf(auth) }}<input type="hidden" name="feedback_id" data-number value="{{ entry.id }}"><button type="submit" class="button button-outline">Withdraw</button>{{ feedback() }}</form></div>
+{% else %}<p>No feedback yet. Browse the business directory to share a fictional experience.</p>{% endfor %}
+<a class="button button-outline" href="{{ url_for('directory') }}">Browse businesses →</a>
+<p class="field-help">A business response is self-declared; it does not prove that a complaint was resolved.</p>
+</section>
+{% endblock %}

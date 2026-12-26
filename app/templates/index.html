@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero container">
+    <div class="hero-copy">
+        <p class="eyebrow"><span class="signal-dot"></span> DIGITAL TRUST FOR NEPAL</p>
+        <h1>Trust the Digital.<br><span class="accent">Protect the Real.</span></h1>
+        <p class="hero-description">A single place to understand suspicious messages, check digital warning signs and discover participating businesses and check their verification records.</p>
+        <div class="hero-actions">
+            <a class="button" href="#scanner">Explore safety tools <span aria-hidden="true">→</span></a>
+            <a class="button button-outline" href="{{ url_for('business') }}">For businesses</a>
+        </div>
+        <div class="trust-points">
+            <span><span class="tick">✓</span> Privacy focused</span>
+            <span><span class="tick">✓</span> Built for Nepal</span>
+            <a class="text-link" href="{{ url_for('demo_hub') }}">Try guided demo →</a>
+        </div>
+    </div>
+    {% include "components/scanner_form.html" %}
+</section>
+<section class="section container" id="safety">
+    <div class="section-heading">
+        <div><h2>Stay safe online.</h2><p>Check suspicious content and explore recovery and verification tools.</p></div>
+        <a class="text-link" href="{{ url_for('consumer') }}">All safety tools <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="feature-grid">
+        <a class="feature-card panel" href="{{ url_for('website_checker') }}">
+            <span class="icon-tile" aria-hidden="true">◎</span>
+            <h3>Website checker</h3>
+            <p>Understand suspicious links, domains and HTTPS signals before you visit.</p>
+            <span class="card-link">Check website <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="feature-card panel" href="{{ url_for('emergency_center') }}">
+            <span class="icon-tile danger-icon" aria-hidden="true">!</span>
+            <h3>Emergency center</h3>
+            <p>Find practical recovery guidance after suspected fraud or account compromise.</p>
+            <span class="card-link">Learn more <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="feature-card panel" href="{{ url_for('verify_entry') }}">
+            <span class="icon-tile mint-icon" aria-hidden="true">✓</span>
+            <h3>Business verification</h3>
+            <p>Check a business's CYVORA Trust Passport through a public QR record.</p>
+            <span class="card-link">Learn more <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="feature-card panel" href="{{ url_for('community_center') }}"><span class="icon-tile" aria-hidden="true">▥</span><h3>Scam intelligence</h3><p>Explore privacy-protected community scam patterns across Nepal.</p><span class="card-link">View statistics →</span></a>
+        <a class="feature-card panel" href="{{ url_for('awareness_simulator') }}"><span class="icon-tile mint-icon" aria-hidden="true">?</span><h3>Awareness practice</h3><p>Learn to spot fake jobs, payment scams and impersonation.</p><span class="card-link">Start simulator →</span></a>
+        <a class="feature-card panel" href="{{ url_for('consumer_safety') if auth and auth.role=='consumer' else url_for('consumer') }}"><span class="icon-tile" aria-hidden="true">+</span><h3>Trusted contacts & family</h3><p>Connect by mutual consent and send private in-app safety alerts.</p><span class="card-link">Explore safety connections →</span></a>
+    </div>
+</section>
+<section class="container business-section">
+    <div class="business-banner panel">
+        <div>
+            <p class="eyebrow">FOR LOCAL BUSINESSES</p>
+            <h2>Build credibility.<br>Grow with trust.</h2>
+            <p>Discover the Trust Passport, independent document review and business launchpad.</p>
+            <a class="button button-outline" href="{{ url_for('business') }}">Explore business tools <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="passport-preview" aria-label="Illustration of a digital trust passport">
+            <div class="passport-header"><span>CYVORA.</span><span class="status">Concept</span></div>
+            <span class="passport-label">DIGITAL TRUST PASSPORT</span>
+            <div class="passport-main"><span class="passport-check" aria-hidden="true">✓</span><div><strong>Example business</strong><small>Nepal · Sample record</small></div></div>
+            <span class="passport-footer">Illustration only · Not a verification</span>
+        </div>
+    </div>
+</section>
+{% endblock %}

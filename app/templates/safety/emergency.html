@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Emergency Cyber Response | CYVORA{% endblock %}
+{% block content %}
+<section class="container safety-page">
+  <div class="safety-heading"><p class="eyebrow"><span class="signal-dot"></span> EMERGENCY CYBER RESPONSE</p><h1>Act quickly. Stay in control.</h1><p>Practical first-response guides for suspected cyber incidents in Nepal. No account is required.</p></div>
+  <div class="emergency-banner"><div class="emergency-mark" aria-hidden="true">!</div><div><h2>Suspect money is being stolen?</h2><p>Contact your bank or wallet provider immediately through its official channel. Stop further payments. CYVORA cannot freeze accounts, recover funds or contact authorities for you.</p><div class="trust-actions"><a class="button" href="{{ url_for('emergency_guide',topic='bank') }}">Banking fraud guide →</a><a class="button button-outline" href="{{ links.police[1] }}" target="_blank" rel="noopener noreferrer">Official cybercrime reporting ↗</a></div></div></div>
+  <section class="safety-quick panel">
+    <div><span class="quick-num">01</span><h3>Stop</h3><p>Do not approve another payment or share passwords, PINs or OTPs.</p></div>
+    <div><span class="quick-num">02</span><h3>Secure</h3><p>Use a trusted device and contact the affected provider through its own website or app.</p></div>
+    <div><span class="quick-num">03</span><h3>Preserve & report</h3><p>Keep relevant evidence privately and follow the official incident-reporting process.</p></div>
+  </section>
+  <section class="safety-section"><h2>Choose your situation</h2><div class="safety-grid">
+    {% for slug,g in guides.items() %}<a class="panel safety-card" href="{{ url_for('emergency_guide',topic=slug) }}"><span class="safety-symbol">{{ g.icon }}</span><span class="muted small">{{ g.group }}</span><h3>{{ g.title }}</h3><p>{{ g.summary }}</p><span class="text-link">View response guide →</span></a>{% endfor %}
+  </div></section>
+  <section class="panel trust-section" id="reporting"><h2>Official reporting in Nepal</h2>
+    <p>For immediate physical danger, contact Nepal Police control at <strong>100</strong> or your nearest police office.</p>
+    <div class="safety-two">
+      <div><h3>Nepal Police Cyber Bureau</h3><p>Use the appropriate complaint form. The official instructions describe identity documentation, relevant URLs and clear screenshots, and how to submit at a nearby police office or to the Bureau. Submit sensitive evidence only through the official process.</p><a class="text-link" href="{{ links.police[1] }}" target="_blank" rel="noopener noreferrer">Complaint instructions ↗</a><p><a class="text-link" href="{{ links.police_contact[1] }}" target="_blank" rel="noopener noreferrer">Official contact & follow-up ↗</a></p></div>
+      <div><h3>Nepal Rastra Bank</h3><p>For a suspected unauthorized transaction, first contact the bank or payment provider promptly. If a regulated provider does not resolve your complaint, consult the central bank's grievance portal.</p><a class="text-link" href="{{ links.nrb[1] }}" target="_blank" rel="noopener noreferrer">Financial grievance portal ↗</a></div>
+    </div>
+    <p class="field-help">Official links checked {{ checked_on }}. Providers can change procedures or contact details. Open the official page directly for current instructions. This is general first-response guidance, not a substitute for professional help.</p>
+  </section>
+  <div class="trust-actions"><a class="button button-outline" href="{{ url_for('community_center') }}">Community scam intelligence →</a><a class="button button-outline" href="{{ url_for('awareness_simulator') }}">Practice safer choices →</a></div>
+</section>
+{% endblock %}

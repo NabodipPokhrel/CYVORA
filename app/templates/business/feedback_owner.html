@@ -1,0 +1,18 @@
+{% extends "dashboard.html" %}
+{% from "components/trust_forms.html" import csrf,feedback %}
+{% block title %}Feedback & analytics | CYVORA{% endblock %}
+{% block dashboard_heading %}Feedback & analytics{% endblock %}
+{% block dashboard_subtitle %}Private feedback counts and issue response. No visitor tracking or public rating leaderboard.{% endblock %}
+{% block dashboard_content %}
+<section class="panel trust-section">
+<h2>Feedback overview</h2>
+<div class="feedback-metrics"><div><strong>{{ count }}</strong><p>Total feedback</p></div><div><strong>{{ average }}</strong><p>Average rating / 5</p></div><div><strong>{{ pending }}</strong><p>Awaiting response</p></div></div>
+<p>Counts reflect current structured submissions from active consumer accounts, not verified purchases. Advertising and feedback have no effect on passport approval.</p>
+</section>
+<section class="panel trust-section">
+<h2>Customer experience inbox</h2><p>Up to 100 most recently updated records. Respond with a preset status; consumer identities and contact details are not displayed.</p>
+{% for entry in entries %}<article class="trust-notice"><div class="trust-head"><div><h3>{{ categories[entry.category] }}</h3><p>{{ entry.rating }}/5 · {{ date_label(entry.updated_at) }}</p></div><span class="trust-badge">{{ responses[entry.response] }}</span></div>
+<form class="trust-form" method="post" action="/api/business/feedback/respond" data-trust-form>{{ csrf(auth) }}<input type="hidden" name="feedback_id" data-number value="{{ entry.id }}"><label>Response status<select name="response">{% for key,label in responses.items() if key!="pending" %}<option value="{{ key }}" {% if entry.response==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button class="button button-outline" type="submit">Save response</button>{{ feedback() }}</form></article>
+{% else %}<p>No private feedback yet. Publish your profile to receive fictional demo submissions.</p>{% endfor %}
+</section>
+{% endblock %}

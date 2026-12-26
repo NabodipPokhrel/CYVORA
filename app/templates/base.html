@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="CYVORA — a digital safety and trust platform designed for Nepal.">
+    <meta name="theme-color" content="#081525">
+    <title>{% block title %}CYVORA — Trust the Digital. Protect the Real.{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+    <script defer src="{{ url_for('static', path='/js/main.js') }}"></script>
+    <script defer src="{{ url_for('static', path='/js/scanner.js') }}"></script>
+    <script defer src="{{ url_for('static', path='/js/trust.js') }}"></script>
+    <script defer src="{{ url_for('static', path='/js/safety.js') }}"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+    <div class="container nav-shell">
+        <a class="brand" href="{{ url_for('home') }}" aria-label="CYVORA home">
+            <span class="brand-mark" aria-hidden="true"><span></span></span>
+            <span>CYVORA<span class="brand-dot">.</span></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="site-nav" id="main-nav" aria-label="Main navigation">
+            <a href="{{ url_for('home') }}" {% if page == 'home' %}aria-current="page"{% endif %}>Home</a>
+            <a href="{{ url_for('consumer') }}" {% if page == 'consumer' %}aria-current="page"{% endif %}>Digital safety</a>
+            <a href="{{ url_for('scanner_page') }}" {% if page == 'scanner' %}aria-current="page"{% endif %}>Scanner</a>
+            <a href="{{ url_for('emergency_center') }}" {% if page == 'emergency' %}aria-current="page"{% endif %}>Emergency</a>
+            <a href="{{ url_for('business') }}" {% if page == 'business' %}aria-current="page"{% endif %}>For businesses</a>
+            <a href="{{ url_for('directory') }}" {% if page == 'directory' %}aria-current="page"{% endif %}>Directory</a>
+            <a href="{{ url_for('verify_entry') }}" {% if page == 'verify' %}aria-current="page"{% endif %}>Verify QR</a>
+            {% if auth %}
+            <a href="/{{ auth.role }}/dashboard" {% if page == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+            <form method="post" action="{{ url_for('logout') }}" class="nav-form">
+                <input type="hidden" name="csrf_token" value="{{ auth.csrf_token }}">
+                <button class="button button-small button-outline" type="submit">Sign out</button>
+            </form>
+            {% else %}
+            <a href="{{ url_for('consumer_login') }}">Sign in</a>
+            <a class="button button-small" href="{{ url_for('consumer_register') }}">Create account <span aria-hidden="true">→</span></a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+<main id="main-content">
+    {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+    <div class="container footer-shell">
+        <div>
+            <a class="brand footer-brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true"><span></span></span><span>CYVORA<span class="brand-dot">.</span></span></a>
+            <p>Trust the Digital. Protect the Real.</p>
+        </div>
+        <div class="footer-links"><a href="{{ url_for('consumer') }}">Digital safety</a><a href="{{ url_for('business') }}">For businesses</a><a href="{{ url_for('directory') }}">Business directory</a><a href="{{ url_for('verify_entry') }}">Verify passport</a><a href="{{ url_for('emergency_center') }}">Emergency center</a><a href="{{ url_for('community_center') }}">Community intelligence</a><a href="{{ url_for('demo_hub') }}">Demo guide</a><a href="{{ url_for('system_status') }}">System status</a><a href="{{ url_for('admin_login') }}">Admin sign in</a></div>
+        <p class="footer-note">Hackathon preview · v{{ release_version }}</p>
+    </div>
+</footer>
+</body>
+</html>

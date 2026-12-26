@@ -1,0 +1,20 @@
+{% extends "dashboard.html" %}
+{% from "components/trust_forms.html" import csrf,feedback,confirm %}
+{% block title %}Private feedback | CYVORA{% endblock %}
+{% block dashboard_heading %}Feedback for {{ name }}{% endblock %}
+{% block dashboard_subtitle %}Private structured customer experience. Not a public review or formal complaint.{% endblock %}
+{% block dashboard_content %}
+<section class="panel trust-section">
+<h2>{{ "Update your feedback" if entry else "Share your experience" }}</h2>
+<p>Only you and the receiving business see the structured feedback. Your name and email are not shown to the business. One record per business; updates reset its response status.</p>
+<form class="trust-form" method="post" action="/api/consumer/feedback" data-trust-form>{{ csrf(auth) }}
+<input type="hidden" name="business_id" data-number value="{{ business_id }}">
+<label>Experience rating<select name="rating" data-number required>{% for rating in [5,4,3,2,1] %}<option value="{{ rating }}" {% if entry and entry.rating==rating %}selected{% endif %}>{{ rating }} / 5</option>{% endfor %}</select></label>
+<label>Feedback or issue category<select name="category" required>{% for key,label in categories.items() %}<option value="{{ key }}" {% if entry and entry.category==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+{{ confirm("I am using a fictional test experience for this demonstration.") }}
+<button class="button" type="submit">Save private feedback →</button>{{ feedback() }}
+</form>
+{% if entry %}<p class="trust-notice">Current response: {{ responses[entry.response] }}</p>{% endif %}
+<div class="trust-actions"><a class="text-link" href="{{ url_for('consumer_feedback') }}">My feedback →</a><a class="text-link" href="{{ url_for('directory') }}">Directory →</a></div>
+</section>
+{% endblock %}

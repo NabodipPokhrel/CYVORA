@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ guide.title }} | CYVORA Emergency Center{% endblock %}
+{% block content %}
+<section class="container safety-page guide-page">
+  <a class="text-link" href="{{ url_for('emergency_center') }}">← All emergency guides</a>
+  <div class="safety-heading"><p class="eyebrow"><span class="signal-dot"></span> {{ guide.group|upper }}</p><h1>{{ guide.title }}</h1><p>{{ guide.summary }}</p></div>
+  <div class="emergency-banner"><span class="emergency-mark" aria-hidden="true">!</span><div><h2>What to do first</h2><p>{{ guide.urgent }}</p></div></div>
+  <div class="guide-layout">
+    <section class="panel trust-section" data-guide>
+      <div class="trust-head"><h2>Response checklist</h2><span class="trust-badge" data-guide-progress>0 / {{ guide.steps|length }} steps</span></div>
+      <p>Check a step when you complete it. The checklist is temporary and does not save your incident details.</p>
+      <div class="guide-checklist">{% for step in guide.steps %}<label class="guide-check"><input type="checkbox" data-guide-check><span><strong>Step {{ loop.index }}</strong>{{ step }}</span></label>{% endfor %}</div>
+      <p class="field-help">Recovery and refunds depend on the provider and investigation. Completing this checklist does not guarantee recovery.</p>
+    </section>
+    <aside class="panel trust-section"><h2>Official links</h2>{% for key in guide.links %}<a class="official-link" href="{{ links[key][1] }}" target="_blank" rel="noopener noreferrer"><strong>{{ links[key][0] }}</strong><span>Open official site ↗</span></a>{% endfor %}<p class="field-help">Verified source links checked {{ checked_on }}. Never use a recovery link sent by a suspected scammer.</p></aside>
+  </div>
+  {% if auth and auth.role=="consumer" %}<a class="button button-outline" href="{{ url_for('consumer_safety') }}">Alert a consenting trusted contact →</a>{% elif not auth %}<p class="field-help">Optional: <a class="text-link" href="{{ url_for('consumer_login') }}">sign into a consumer account</a> to use trusted-contact alerts. Official help is always free.</p>{% endif %}
+</section>
+{% endblock %}

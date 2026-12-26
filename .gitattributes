@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.json text eol=lf
+*.yml text eol=lf
+*.traineddata binary
+*.png binary
+*.jpg binary
+*.whl binary

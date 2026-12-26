@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ "Create account" if mode == "register" else "Sign in" }} | CYVORA{% endblock %}
+{% block content %}
+<section class="container auth-layout">
+    <div class="auth-intro">
+        <a class="text-link back-link" href="{{ url_for('home') }}">← Home</a>
+        <p class="eyebrow"><span class="signal-dot"></span> {{ role | upper }} PORTAL</p>
+        {% if role == "consumer" %}
+        <h1>Protect your<br><span class="accent">digital life.</span></h1>
+        <p>Access your personal CYVORA dashboard and the digital safety tools designed for Nepal.</p>
+        {% elif role == "business" %}
+        <h1>Build trust<br><span class="accent">with confidence.</span></h1>
+        <p>Manage your business workspace. Registration does not confer verified status.</p>
+        {% else %}
+        <h1>Independent<br><span class="accent">administration.</span></h1>
+        <p>Restricted access for authorized CYVORA administrators. Administrator accounts are provisioned through the local command-line tool.</p>
+        {% endif %}
+        <div class="auth-benefits">
+            <span><span class="tick" aria-hidden="true">✓</span> Separate account permissions</span>
+            <span><span class="tick" aria-hidden="true">✓</span> Protected password storage</span>
+            <span><span class="tick" aria-hidden="true">✓</span> Revocable sign-in sessions</span>
+        </div>
+    </div>
+    <section class="panel auth-card" aria-label="{{ mode }} form">
+        <div class="scanner-head">
+            <div class="icon-tile scanner-icon" aria-hidden="true">{{ "▦" if role == "business" else "✓" }}</div>
+            <div><h2>{{ "Create " ~ role ~ " account" if mode == "register" else ("Administrator sign in" if role == "admin" else role | capitalize ~ " sign in") }}</h2>
+            <p>{{ "Register to access your dashboard." if mode == "register" else "Sign in to your dedicated workspace." }}</p></div>
+        </div>
+        {% if role != "admin" %}
+        <nav class="account-switch" aria-label="Account type">
+            <a class="{{ 'selected' if role == 'consumer' else '' }}" href="/consumer/{{ mode }}" {% if role == "consumer" %}aria-current="page"{% endif %}>Consumer</a>
+            <a class="{{ 'selected' if role == 'business' else '' }}" href="/business/{{ mode }}" {% if role == "business" %}aria-current="page"{% endif %}>Business</a>
+        </nav>
+        {% endif %}
+        {% if error %}<div class="form-alert error" role="alert">{{ error }}</div>{% endif %}
+        {% if registered %}<div class="form-alert success" role="status">Registration successful. Sign in to continue.</div>{% endif %}
+        <form class="auth-form" method="post" action="{{ url_for('login') if mode == 'login' else url_for('register_consumer' if role == 'consumer' else 'register_business') }}">
+            <input type="hidden" name="csrf_token" value="{{ form_csrf }}">
+            {% if mode == "login" %}<input type="hidden" name="role" value="{{ role }}">{% endif %}
+            {% if mode == "register" %}
+            {% if role == "business" %}
+            <div class="form-group"><label for="business_name">Business name</label><input id="business_name" name="business_name" type="text" required minlength="2" maxlength="160" autocomplete="organization" value="{{ values.business_name }}"></div>
+            {% endif %}
+            <div class="form-group"><label for="display_name">{{ "Contact person's name" if role == "business" else "Full name" }}</label><input id="display_name" name="display_name" type="text" required minlength="2" maxlength="100" autocomplete="name" value="{{ values.display_name }}"></div>
+            {% endif %}
+            <div class="form-group"><label for="email">Email address</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="username" value="{{ values.email }}" placeholder="you@example.com"></div>
+            <div class="form-group"><label for="password">Password</label><input id="password" name="password" type="password" required {% if mode == "register" %}minlength="12" aria-describedby="password-help"{% endif %} maxlength="128" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}">
+            {% if mode == "register" %}<small id="password-help">Use at least 12 characters. A password manager is recommended.</small>{% endif %}</div>
+            {% if mode == "register" %}
+            <div class="form-group"><label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></div>
+            {% endif %}
+            <button class="button auth-submit" type="submit">{{ "Create account" if mode == "register" else "Sign in" }} <span aria-hidden="true">→</span></button>
+        </form>
+        {% if role != "admin" %}
+        <p class="form-footer">{{ "Already have an account?" if mode == "register" else "New to CYVORA?" }} <a class="text-link" href="/{{ role }}/{{ 'login' if mode == 'register' else 'register' }}">{{ "Sign in" if mode == "register" else "Create an account" }}</a></p>
+        {% else %}
+        <p class="form-footer">Public administrator registration is unavailable.</p>
+        {% endif %}
+        {% if mode == "register" %}<p class="preview-note auth-disclosure">Prototype notice: email ownership has not been verified. Use only a test account during development.</p>{% endif %}
+    </section>
+</section>
+{% endblock %}

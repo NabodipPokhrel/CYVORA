@@ -1,0 +1,17 @@
+{% extends "dashboard.html" %}
+{% from "components/trust_forms.html" import status %}
+{% block dashboard_heading %}{{ auth.business_name or "Your business" }}{% endblock %}
+{% block dashboard_subtitle %}Manage your business's digital trust workspace.{% endblock %}
+{% block dashboard_content %}
+<section class="panel dash-welcome">
+    <div class="trust-head"><div class="icon-tile mint-icon" aria-hidden="true">✓</div>{{ status(trust_status,status_labels) }}</div>
+    <h2>Digital Trust Passport</h2>
+    <p>Submit documents with a demo Premium or Growth subscription. Independent review is required for an active passport. Registration or payment alone does not imply verification.</p>
+    <a class="button" href="{{ url_for('business_trust') }}">Open Trust Passport →</a>
+</section>
+<div class="dash-cards">
+    <article class="panel detail-card"><span class="icon-tile" aria-hidden="true">▦</span><h2>Business Launchpad</h2><p>{% if listing %}Your public profile is {{ 'published' if listing.published else 'private' }}.{% else %}Complete your public business profile.{% endif %}</p><a class="text-link" href="{{ url_for('business_launchpad') }}">Manage profile →</a></article>
+    <article class="panel detail-card"><span class="icon-tile" aria-hidden="true">↗</span><h2>Sponsored listings</h2><p>Start or pause a clearly marked demo promotion. Advertising cannot affect approval.</p><a class="text-link" href="{{ url_for('business_launchpad') }}#main-content">Manage promotion →</a></article>
+    <article class="panel detail-card"><span class="icon-tile">▥</span><h2>Feedback &amp; analytics</h2><p>Review customer experience, private ratings and issue responses.</p><a class="text-link" href="{{ url_for('business_feedback') }}">Open feedback inbox →</a></article>
+</div>
+{% endblock %}
